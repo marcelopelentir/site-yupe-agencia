@@ -1,6 +1,6 @@
 /* ============================================
    YuPe Agência — script.js
-   Bloco 1: header, menu mobile, reveal
+   Topo, menu, animação, quiz, planilha, Pixel e cookies
 ============================================ */
 (function () {
   'use strict';
@@ -8,11 +8,12 @@
   var WHATSAPP = '5541995107048';
 
   /* ---------- CRM: planilha via Google Apps Script ----------
-     Cole aqui a URL que o Apps Script gerar (termina com /exec).
+     Planilha "Leads do site · YuPe" no Drive YuPe Agência 2027.
+     URL do app da web do Apps Script (termina com /exec).
      Deixando vazio, o site funciona igual e não envia nada.
-     Instruções completas no arquivo apps-script.gs
+     Código do Apps Script: arquivo apps-script.gs neste repositório.
   ------------------------------------------------------------ */
-  var CRM_URL = 'https://script.google.com/macros/s/AKfycbxpgm61ECMuiC9Mr2vTl-CSJ4uZBiisLqqEY_W0UXc2SWyv6SB3cxh9uXYgZCfBFLY2/exec';
+  var CRM_URL = 'https://script.google.com/macros/s/AKfycbxP7y9BCgugPB77vJxUBDvVnE875n0GAnzEoVmhhAqpEWcYW2fxrDdJz4X1nczzAXGwlw/exec';
 
   /* Envia sem travar o site. Se o CRM cair, o lead vai pro
      WhatsApp do mesmo jeito: o envio é paralelo, não bloqueante. */
@@ -345,13 +346,6 @@
         }
         return;
       }
-
-      // INTEGRAÇÃO CRM: descomente quando o webhook existir.
-      // fetch('https://SEU-BACKEND/webhook/lead', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify(Object.assign({ origem: 'site-quiz' }, dados))
-      // });
 
       // evento de conversão: é ele que deixa o Meta otimizar campanha
       track('Lead', {
