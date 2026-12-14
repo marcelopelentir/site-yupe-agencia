@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var WHATSAPP = '5541995107048';
+  var WHATSAPP = '5541987206631';
 
   /* ---------- CRM: planilha via Google Apps Script ----------
      Planilha "Leads do site · YuPe" no Drive YuPe Agência 2027.
