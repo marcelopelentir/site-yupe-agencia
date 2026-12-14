@@ -891,11 +891,16 @@ h1, h2, h3 { font-family: var(--titulo); text-wrap: balance; }
 /* ==========================================================
    ANIMAÇÃO AO ROLAR
    ========================================================== */
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.8s var(--curva), transform 0.8s var(--curva); }
-.reveal.in { opacity: 1; transform: none; }
+/* O texto nunca fica apagado: só desliza um pouco na entrada.
+   Sem JavaScript, ou com movimento reduzido, nada se mexe. */
+.js .reveal { transform: translateY(14px); transition: transform 0.6s var(--curva); }
+.js .reveal.in { transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal { opacity: 1; transform: none; }
+  .reveal, .js .reveal { opacity: 1; transform: none; transition: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* Campo-isca anti-spam: invisível para pessoas, robôs preenchem */
+.qfield-hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

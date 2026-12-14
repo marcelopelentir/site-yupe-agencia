@@ -39,6 +39,28 @@
     } catch (e) {}
   }
 
+  /* Registro do lead completo: espera o servidor gravar no CRM
+     (Notion + planilha) e depois chama `pronto`. Se der erro ou
+     passar de 4 segundos, chama `pronto` do mesmo jeito: o lead
+     nunca fica sem WhatsApp por causa do registro. */
+  function registrarLead(payload, pronto) {
+    var feito = false;
+    function seguir() { if (!feito) { feito = true; pronto(); } }
+
+    if (!CRM_URL || !window.fetch) { enviarCRM(payload, true); seguir(); return; }
+
+    var limite = setTimeout(seguir, 4000);
+    try {
+      fetch(CRM_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).then(function () { clearTimeout(limite); seguir(); })
+        .catch(function () { clearTimeout(limite); seguir(); });
+    } catch (e) { clearTimeout(limite); seguir(); }
+  }
+
   /* ---------- 00. CONSENTIMENTO E META PIXEL (LGPD) ----------
      O pixel só é carregado depois do aceite. Sem consentimento,
      nenhum rastreamento roda e nenhum evento é enviado ao Meta.
@@ -178,7 +200,7 @@
 
     var dados = {
       servico: '', objetivo: '', momento: '', prazo: '', verba: '',
-      nome: '', whatsapp: '', empresa: '', mensagem: ''
+      nome: '', whatsapp: '', empresa: '', mensagem: '', site: ''
     };
 
     function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -355,8 +377,17 @@
         faixa_verba: dados.verba
       });
 
-      // grava na planilha
-      enviarCRM({
+      var linkZap = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(montarMensagem());
+
+      // Abre a aba já no clique (senão o navegador bloqueia o pop-up)
+      // e só manda para o WhatsApp depois que o lead foi registrado.
+      var aba = null;
+      try { aba = window.open('', '_blank'); } catch (e) {}
+      if (aba) {
+        try { aba.document.title = 'Abrindo o WhatsApp…'; aba.document.body.innerHTML = '<p style="font:16px sans-serif;padding:24px">Abrindo o WhatsApp…</p>'; } catch (e) {}
+      }
+
+      registrarLead({
         tipo: 'completo',
         origem: 'site-quiz',
         nome: dados.nome,
@@ -367,11 +398,16 @@
         momento: dados.momento,
         prazo: dados.prazo,
         verba: dados.verba,
-        mensagem: dados.mensagem
+        mensagem: dados.mensagem,
+        site: dados.site, // campo-isca anti-spam
+        enviadoEm: new Date().toISOString()
+      }, function () {
+        // registrou, falhou ou demorou: o WhatsApp abre de qualquer jeito
+        if (aba && !aba.closed) aba.location.href = linkZap;
+        else window.location.href = linkZap;
       });
       enviado = true;
 
-      window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(montarMensagem()), '_blank');
       fechar();
       resetar();
     });
