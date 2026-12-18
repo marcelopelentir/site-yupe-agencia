@@ -82,7 +82,7 @@ h1, h2, h3 { font-family: var(--titulo); text-wrap: balance; }
 }
 .label::before, .eyebrow::before {
   content: "";
-  width: 22px; height: 3px;
+  width: calc(22px * var(--linha-label, 1)); height: 3px;
   border-radius: 3px;
   background: var(--grad);
 }
@@ -896,6 +896,19 @@ h1, h2, h3 { font-family: var(--titulo); text-wrap: balance; }
 .js .reveal { transform: translateY(14px); transition: transform 0.6s var(--curva); }
 .js .reveal.in { transform: none; }
 
+/* Com GSAP ativo, quem anima é o script (ver script.js, seção 03) */
+.gsap .reveal { transition: none; }
+.gsap .reveal:not(.in) { transform: none; }
+.label, .eyebrow { --linha-label: 1; }
+.w-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.08em 0 0.14em;
+  margin: -0.08em 0 -0.14em;
+}
+.w { display: inline-block; will-change: transform; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal, .js .reveal { opacity: 1; transform: none; transition: none; }
@@ -1004,7 +1017,7 @@ h1, h2, h3 { font-family: var(--titulo); text-wrap: balance; }
 .reel-card:hover .reel-play { transform: scale(1.1); background: var(--rosa); border-color: var(--rosa); }
 .reel-info { position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 2; display: grid; gap: 4px; }
 .reel-nome { font-family: var(--titulo); font-size: 1.05rem; font-weight: 800; line-height: 1.2; }
-.reel-meta { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.75); }
+.reel-meta { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--branco); }
 
 /* modal do vídeo */
 .video-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 64px 16px 24px; background: rgba(15, 11, 20, 0.94); }

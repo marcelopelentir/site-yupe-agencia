@@ -157,26 +157,117 @@
     });
   }
 
-  /* ---------- 03. REVEAL AO ROLAR ---------- */
+  /* ---------- 03. ANIMAÇÕES AO ROLAR ----------
+     Com GSAP + ScrollTrigger: títulos sobem palavra por palavra, blocos
+     deslizam em sequência e imagens se revelam de baixo para cima.
+     Sem as bibliotecas (ou com movimento reduzido), cai no reveal simples.
+     O texto nunca fica apagado: nada aqui mexe em opacidade. */
   var revealEls = document.querySelectorAll('.reveal');
+  var semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if ('IntersectionObserver' in window) {
+  function revealSimples() {
+    if (!('IntersectionObserver' in window)) {
+      revealEls.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
+        if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
       });
     }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-
     revealEls.forEach(function (el, i) {
-      // escalona levemente os elementos do mesmo bloco
       el.style.transitionDelay = (Math.min(i, 5) * 70) + 'ms';
       io.observe(el);
     });
+  }
+
+  // envolve cada palavra numa máscara; elementos internos (ex.: .grad) viram um bloco só
+  function separarPalavras(el) {
+    var partes = [];
+    Array.prototype.slice.call(el.childNodes).forEach(function (no) {
+      if (no.nodeType === 3) {
+        no.textContent.split(/(\s+)/).forEach(function (t) {
+          if (!t) return;
+          if (/^\s+$/.test(t)) { partes.push(document.createTextNode(' ')); return; }
+          var ultima = partes[partes.length - 1];
+          if (/^[.,;:!?…]+$/.test(t) && ultima && ultima.className === 'w-mask') {
+            // pontuação gruda na palavra anterior (não cai sozinha na linha)
+            var alvo = ultima.lastChild;
+            if (alvo && alvo.classList && alvo.classList.length > 1) {
+              alvo.appendChild(document.createTextNode(t)); // ex.: ponto dentro do trecho em degradê
+            } else {
+              alvo.textContent += t;
+            }
+            return;
+          }
+          var m = document.createElement('span'); m.className = 'w-mask';
+          var w = document.createElement('span'); w.className = 'w'; w.textContent = t;
+          m.appendChild(w); partes.push(m);
+        });
+      } else if (no.nodeType === 1 && no.tagName !== 'BR') {
+        var m2 = document.createElement('span'); m2.className = 'w-mask';
+        no.classList.add('w'); m2.appendChild(no); partes.push(m2);
+      } else {
+        partes.push(no);
+      }
+    });
+    el.textContent = '';
+    partes.forEach(function (p) { el.appendChild(p); });
+    return el.querySelectorAll('.w');
+  }
+
+  function animacoesGsap() {
+    gsap.registerPlugin(ScrollTrigger);
+    document.documentElement.classList.add('gsap');
+
+    // 1) títulos: palavra por palavra
+    var titulos = document.querySelectorAll('.hero-title, .secao-title, .final-title, .reels-titulo');
+    titulos.forEach(function (t) {
+      var palavras = separarPalavras(t);
+      var noTopo = t.classList.contains('hero-title');
+      gsap.from(palavras, {
+        yPercent: 110, duration: 1, ease: 'expo.out', stagger: 0.045, delay: noTopo ? 0.15 : 0,
+        scrollTrigger: noTopo ? null : { trigger: t, start: 'top 90%', once: true }
+      });
+    });
+
+    // 2) mídia: revela de baixo para cima, com a imagem assentando
+    var midias = gsap.utils.toArray('.hero-mock .browser, .caso-midia .browser, .card-video-midia, .reel-card, .socio-foto');
+    midias.forEach(function (m) {
+      gsap.fromTo(m, { clipPath: 'inset(100% 0% 0% 0% round 16px)' }, {
+        clipPath: 'inset(0% 0% 0% 0% round 16px)', duration: 1.2, ease: 'expo.out',
+        scrollTrigger: { trigger: m, start: 'top 92%', once: true }
+      });
+      var img = m.querySelector('img, video');
+      if (img) gsap.from(img, { scale: 1.18, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: m, start: 'top 92%', once: true } });
+    });
+
+    // 3) demais blocos: deslizam em sequência, em lotes
+    var titulosSet = Array.prototype.slice.call(titulos);
+    var blocos = Array.prototype.filter.call(revealEls, function (el) { return titulosSet.indexOf(el) === -1; });
+    gsap.set(blocos, { y: 46 });
+    ScrollTrigger.batch(blocos, {
+      start: 'top 94%', once: true,
+      onEnter: function (lote) { gsap.to(lote, { y: 0, duration: 1, ease: 'power3.out', stagger: 0.09, overwrite: 'auto' }); }
+    });
+
+    // 4) parallax leve nos prints do Instagram (só no computador)
+    if (window.matchMedia('(min-width: 960px)').matches) {
+      gsap.utils.toArray('.caso-insta, .hero-insta').forEach(function (el) {
+        gsap.fromTo(el, { y: 40 }, { y: -40, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
+      });
+    }
+
+    // 5) linha que cresce embaixo do rótulo de cada seção
+    gsap.utils.toArray('.label').forEach(function (l) {
+      gsap.from(l, { '--linha-label': 0, duration: 0.9, ease: 'power2.out', scrollTrigger: { trigger: l, start: 'top 92%', once: true } });
+    });
+  }
+
+  if (!semMovimento && window.gsap && window.ScrollTrigger) {
+    animacoesGsap();
   } else {
-    revealEls.forEach(function (el) { el.classList.add('in'); });
+    revealSimples();
   }
 
   /* ---------- 04. QUIZ DE QUALIFICAÇÃO ---------- */
