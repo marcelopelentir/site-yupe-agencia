@@ -904,3 +904,128 @@ h1, h2, h3 { font-family: var(--titulo); text-wrap: balance; }
 
 /* Campo-isca anti-spam: invisível para pessoas, robôs preenchem */
 .qfield-hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* ==========================================================
+   VÍDEO E CAPTAÇÃO (card de serviço)
+   ========================================================== */
+.grupo-head--video { margin-top: 3.5rem; }
+.card--video { display: grid; gap: 1.8rem; overflow: hidden; }
+.card-video-texto { display: flex; flex-direction: column; }
+.card-video-midia {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 230px);
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--escuro-2);
+  box-shadow: 0 24px 50px -24px rgba(230, 74, 155, 0.55);
+}
+.card-video-midia video { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (min-width: 860px) {
+  .card--video { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); align-items: center; gap: 3rem; padding: 2.4rem 2.6rem; }
+  .card-video-midia { justify-self: end; width: 280px; }
+  .card--video .card-btn { width: auto; align-self: flex-start; }
+}
+
+/* selo REC, como no visor de uma câmera */
+.rec {
+  position: absolute; top: 12px; left: 12px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 8px; border-radius: 999px;
+  background: rgba(15, 11, 20, 0.55);
+  color: var(--branco);
+  font-family: var(--titulo); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em;
+}
+.rec i { width: 7px; height: 7px; border-radius: 50%; background: var(--rosa); animation: rec-pisca 1.2s steps(2) infinite; }
+@keyframes rec-pisca { 50% { opacity: 0.2; } }
+
+/* ==========================================================
+   PORTFÓLIO EM VÍDEO (reels)
+   ========================================================== */
+.reels-bloco { margin-top: clamp(3.5rem, 8vw, 5.5rem); margin-bottom: clamp(4rem, 9vw, 6.5rem); }
+.reels-head { max-width: 640px; margin-bottom: 2rem; }
+.reels-titulo { margin-top: 0.6rem; font-size: clamp(1.6rem, 3.4vw, 2.3rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.reels-head p:last-child { margin-top: 0.8rem; color: var(--suave); }
+
+.reels-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 72%;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 6px;
+  margin-inline: calc(var(--margem) * -1);
+  padding-inline: var(--margem);
+  scrollbar-width: none;
+}
+.reels-grid::-webkit-scrollbar { display: none; }
+@media (min-width: 760px) {
+  .reels-grid { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; overflow: visible; margin-inline: 0; padding-inline: 0; }
+}
+
+.reel-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 9 / 16;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--escuro);
+  cursor: pointer;
+  scroll-snap-align: start;
+  text-align: left;
+  color: var(--branco);
+  isolation: isolate;
+}
+.reel-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--curva); }
+.reel-card:hover video { transform: scale(1.04); }
+.reel-sombra { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(15, 11, 20, 0.35) 0%, rgba(15, 11, 20, 0) 30%, rgba(15, 11, 20, 0) 55%, rgba(15, 11, 20, 0.85) 100%); }
+.reel-card::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 1.5px;
+  background: var(--grad);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity 0.4s;
+  pointer-events: none;
+}
+.reel-card:hover::after, .reel-card:focus-visible::after { opacity: 1; }
+.reel-play {
+  position: absolute; top: 50%; left: 50%; z-index: 2;
+  width: 58px; height: 58px; margin: -29px 0 0 -29px;
+  border-radius: 50%;
+  background: rgba(15, 11, 20, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  transition: transform 0.4s var(--curva), background 0.3s;
+}
+.reel-play::before { content: ""; position: absolute; left: 23px; top: 19px; border-left: 15px solid var(--branco); border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
+.reel-card:hover .reel-play { transform: scale(1.1); background: var(--rosa); border-color: var(--rosa); }
+.reel-info { position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 2; display: grid; gap: 4px; }
+.reel-nome { font-family: var(--titulo); font-size: 1.05rem; font-weight: 800; line-height: 1.2; }
+.reel-meta { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.75); }
+
+/* modal do vídeo */
+.video-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 64px 16px 24px; background: rgba(15, 11, 20, 0.94); }
+.video-modal[hidden] { display: none; }
+.video-modal-player { max-width: 100%; max-height: calc(100vh - 100px); aspect-ratio: 9 / 16; border-radius: 14px; background: #000; }
+.video-modal-fechar { position: absolute; top: 18px; right: 20px; padding: 8px 14px; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px; background: transparent; color: var(--branco); font: 600 0.85rem var(--corpo); cursor: pointer; }
+.video-modal-fechar:hover { border-color: var(--rosa); color: var(--rosa); }
+
+/* cursor "Assistir" sobre os vídeos (só com mouse) */
+.cursor-assistir {
+  position: fixed; top: 0; left: 0; z-index: 150; pointer-events: none;
+  width: 86px; height: 86px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--grad); color: var(--branco);
+  font-family: var(--titulo); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  transform: translate(-50%, -50%) scale(0); transition: transform 0.25s var(--curva);
+}
+.cursor-assistir.on { transform: translate(-50%, -50%) scale(1); }
+@media (hover: none) { .cursor-assistir { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rec i { animation: none; }
+  .reel-card video, .reel-play { transition: none; }
+}

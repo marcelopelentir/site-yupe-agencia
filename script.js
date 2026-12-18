@@ -502,3 +502,78 @@
   }
 
 })();
+/* ---------- PORTFÓLIO EM VÍDEO E CAPTAÇÃO ----------
+   Prévias leves e sem som tocam quando aparecem na tela;
+   o clique abre o vídeo completo, com som, em tela cheia. */
+(function () {
+  'use strict';
+  var reduzMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var economia = navigator.connection && navigator.connection.saveData;
+  var comMouse = window.matchMedia('(hover: hover)').matches;
+
+  // 1) prévias: baixam perto da tela, tocam visíveis, pausam fora
+  var previas = document.querySelectorAll('video.video-auto[data-src]');
+  if ('IntersectionObserver' in window && !reduzMovimento && !economia) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) {
+          if (!v.getAttribute('src')) v.src = v.dataset.src;
+          var p = v.play(); if (p && p.catch) p.catch(function () {});
+        } else if (v.getAttribute('src')) {
+          v.pause();
+        }
+      });
+    }, { rootMargin: '150px 0px', threshold: 0.25 });
+    previas.forEach(function (v) { io.observe(v); });
+  }
+
+  // 2) modal com o vídeo completo
+  var modal = document.getElementById('video-modal');
+  if (!modal) return;
+  var player = modal.querySelector('.video-modal-player');
+  var voltarPara = null;
+
+  function abrirVideo(src, titulo) {
+    voltarPara = document.activeElement;
+    player.src = src;
+    player.setAttribute('aria-label', titulo || 'Vídeo');
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    var p = player.play(); if (p && p.catch) p.catch(function () {});
+    modal.querySelector('[data-fechar-video]').focus();
+    if (typeof window.fbq === 'function') window.fbq('trackCustom', 'AssistiuPortfolio', { video: titulo });
+  }
+  function fecharVideo() {
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if (voltarPara) voltarPara.focus();
+  }
+
+  var cards = document.querySelectorAll('.reel-card[data-video]');
+  cards.forEach(function (c) {
+    c.addEventListener('click', function () { abrirVideo(c.dataset.video, c.dataset.titulo); });
+  });
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal || e.target.closest('[data-fechar-video]')) fecharVideo();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) fecharVideo();
+  });
+
+  // 3) cursor "Assistir" sobre os vídeos (só com mouse)
+  var cursor = document.querySelector('.cursor-assistir');
+  if (cursor && comMouse && !reduzMovimento) {
+    document.addEventListener('mousemove', function (e) {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+    }, { passive: true });
+    cards.forEach(function (c) {
+      c.addEventListener('mouseenter', function () { cursor.classList.add('on'); });
+      c.addEventListener('mouseleave', function () { cursor.classList.remove('on'); });
+    });
+  }
+})();
