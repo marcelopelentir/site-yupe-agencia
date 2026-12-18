@@ -161,7 +161,7 @@
      Com GSAP + ScrollTrigger: títulos sobem palavra por palavra, blocos
      deslizam em sequência e imagens se revelam de baixo para cima.
      Sem as bibliotecas (ou com movimento reduzido), cai no reveal simples.
-     O texto nunca fica apagado: nada aqui mexe em opacidade. */
+     Tudo é reversível: ao subir a página, os elementos saem de novo. */
   var revealEls = document.querySelectorAll('.reveal');
   var semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -226,8 +226,8 @@
       var palavras = separarPalavras(t);
       var noTopo = t.classList.contains('hero-title');
       gsap.from(palavras, {
-        yPercent: 110, duration: 1, ease: 'expo.out', stagger: 0.045, delay: noTopo ? 0.15 : 0,
-        scrollTrigger: noTopo ? null : { trigger: t, start: 'top 90%', once: true }
+        yPercent: 110, duration: 0.9, ease: 'expo.out', stagger: 0.04, delay: noTopo ? 0.15 : 0,
+        scrollTrigger: noTopo ? null : { trigger: t, start: 'top 88%', toggleActions: 'play none none reverse' }
       });
     });
 
@@ -235,20 +235,22 @@
     var midias = gsap.utils.toArray('.hero-mock .browser, .caso-midia .browser, .card-video-midia, .reel-card, .socio-foto');
     midias.forEach(function (m) {
       gsap.fromTo(m, { clipPath: 'inset(100% 0% 0% 0% round 16px)' }, {
-        clipPath: 'inset(0% 0% 0% 0% round 16px)', duration: 1.2, ease: 'expo.out',
-        scrollTrigger: { trigger: m, start: 'top 92%', once: true }
+        clipPath: 'inset(0% 0% 0% 0% round 16px)', duration: 1.1, ease: 'expo.out',
+        scrollTrigger: { trigger: m, start: 'top 90%', toggleActions: 'play none none reverse' }
       });
       var img = m.querySelector('img, video');
-      if (img) gsap.from(img, { scale: 1.18, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: m, start: 'top 92%', once: true } });
+      if (img) gsap.from(img, { scale: 1.18, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: m, start: 'top 90%', toggleActions: 'play none none reverse' } });
     });
 
     // 3) demais blocos: deslizam em sequência, em lotes
     var titulosSet = Array.prototype.slice.call(titulos);
     var blocos = Array.prototype.filter.call(revealEls, function (el) { return titulosSet.indexOf(el) === -1; });
-    gsap.set(blocos, { y: 46 });
+    // aparecem ao descer e somem de novo ao subir, como na referência
+    gsap.set(blocos, { y: 46, autoAlpha: 0 });
     ScrollTrigger.batch(blocos, {
-      start: 'top 94%', once: true,
-      onEnter: function (lote) { gsap.to(lote, { y: 0, duration: 1, ease: 'power3.out', stagger: 0.09, overwrite: 'auto' }); }
+      start: 'top 92%',
+      onEnter: function (lote) { gsap.to(lote, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', stagger: 0.08, overwrite: 'auto' }); },
+      onLeaveBack: function (lote) { gsap.to(lote, { y: 46, autoAlpha: 0, duration: 0.5, ease: 'power2.in', stagger: 0.04, overwrite: 'auto' }); }
     });
 
     // 4) parallax leve nos prints do Instagram (só no computador)
@@ -260,7 +262,7 @@
 
     // 5) linha que cresce embaixo do rótulo de cada seção
     gsap.utils.toArray('.label').forEach(function (l) {
-      gsap.from(l, { '--linha-label': 0, duration: 0.9, ease: 'power2.out', scrollTrigger: { trigger: l, start: 'top 92%', once: true } });
+      gsap.from(l, { '--linha-label': 0, duration: 0.9, ease: 'power2.out', scrollTrigger: { trigger: l, start: 'top 92%', toggleActions: 'play none none reverse' } });
     });
   }
 
